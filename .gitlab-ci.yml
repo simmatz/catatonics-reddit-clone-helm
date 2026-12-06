@@ -1,13 +1,8 @@
-# You can override the included template(s) by including variable overrides
-# SAST customization: https://docs.gitlab.com/user/application_security/sast/#available-cicd-variables
-# Secret Detection customization: https://docs.gitlab.com/user/application_security/secret_detection/pipeline/configure/
-# Dependency Scanning customization: https://docs.gitlab.com/user/application_security/dependency_scanning/dependency_scanning_sbom/#customizing-analyzer-behavior
-# Container Scanning customization: https://docs.gitlab.com/user/application_security/container_scanning/#customizing-analyzer-behavior
-# Note that environment variables can be set in several places
-# See https://docs.gitlab.com/ci/variables/#cicd-variable-precedence
 stages:
 - test
 - secret-detection
+- deploy
+
 sast:
   stage: test
 include:
@@ -15,3 +10,24 @@ include:
 - template: Security/Secret-Detection.gitlab-ci.yml
 secret_detection:
   stage: secret-detection
+
+deploy:staging:
+  stage: deploy
+  image:
+    name: alpine/k8s:1.37.2
+    entrypoint: [""]
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+  resource_group: staging
+  environment:
+    name: staging
+    url: https://catatonics.kubernetes.devops.cs.ut.ee
+  variables:
+    ENVIRONMENT: staging
+    NAMESPACE: ns-catatonics-staging
+  script:
+    - helm version
+    - mkdir -p ~/.kube
+    - echo "$KUBECONFIG_B64" | base64 -d > ~/.kube/config
+    - chmod 600 ~/.kube/config
+    - bash scripts/deploy.sh
