@@ -36,11 +36,10 @@ kubectl create secret generic reddit-secrets \
   --dry-run=client -o yaml | kubectl apply -f -
 
 # First release in a namespace where the objects were created with kubectl apply (staging before Helm):
-# Helm takes them over instead of failing with "invalid ownership metadata",
-# and takes the fields over from kubectl's field manager.
+# Helm takes them over instead of failing with "invalid ownership metadata".
 adopt_args=""
 if ! helm status "$RELEASE" -n "$NAMESPACE" >/dev/null 2>&1; then
-  adopt_args="--take-ownership --force-conflicts"
+  adopt_args="--take-ownership"
 fi
 
 helm upgrade --install "$RELEASE" reddit \
@@ -49,4 +48,5 @@ helm upgrade --install "$RELEASE" reddit \
   --set api.image.tag="${API_TAG}" \
   --set app.image.tag="${APP_TAG}" \
   --wait --timeout 10m \
+  --force-conflicts \
   $adopt_args
