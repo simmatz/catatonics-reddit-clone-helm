@@ -1,0 +1,46 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: reddit
+  labels:
+    {{- include "reddit.labels" . | nindent 4 }}
+  annotations:
+    cert-manager.io/cluster-issuer: {{ .Values.ingress.clusterIssuer }}
+spec:
+  ingressClassName: {{ .Values.ingress.className }}
+  tls:
+    - hosts:
+        - {{ .Values.host }}
+      secretName: {{ .Values.ingress.tlsSecretName }}
+  rules:
+    - host: {{ .Values.host }}
+      http:
+        paths:
+          - path: /api/v1
+            pathType: Prefix
+            backend:
+              service:
+                name: reddit-api
+                port:
+                  number: 8081
+          - path: /auth/realms/reddit
+            pathType: Prefix
+            backend:
+              service:
+                name: reddit-keycloak
+                port:
+                  number: 8080
+          - path: /auth/resources
+            pathType: Prefix
+            backend:
+              service:
+                name: reddit-keycloak
+                port:
+                  number: 8080
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: reddit-app
+                port:
+                  number: 80

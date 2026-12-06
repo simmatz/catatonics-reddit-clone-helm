@@ -1,0 +1,73 @@
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: silo
+  labels:
+    app: silo
+    {{- include "reddit.labels" . | nindent 4 }}
+spec:
+  serviceName: silo
+  replicas: 1
+  selector:
+    matchLabels:
+      app: silo
+  template:
+    metadata:
+      labels:
+        app: silo
+    spec:
+      containers:
+        - name: silo
+          image: {{ .Values.silo.image }}
+          args:
+            - server
+            - /data
+            - --console-address
+            - ":9001"
+          ports:
+            - name: api
+              containerPort: 9000
+            - name: console
+              containerPort: 9001
+          env:
+            - name: MINIO_ROOT_USER
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.secretName }}
+                  key: minio-root-user
+            - name: MINIO_ROOT_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.secretName }}
+                  key: minio-root-password
+          volumeMounts:
+            - name: silo-data
+              mountPath: /data
+          readinessProbe:
+            exec:
+              command:
+                - silo
+                - healthcheck
+                - ready
+            initialDelaySeconds: 10
+            periodSeconds: 10
+          livenessProbe:
+            exec:
+              command:
+                - silo
+                - healthcheck
+                - live
+            initialDelaySeconds: 10
+            periodSeconds: 20
+          resources:
+            {{- toYaml .Values.silo.resources | nindent 12 }}
+  # Cannot change on an existing StatefulSet: the PVC silo-data-silo-0 keeps its size and class
+  volumeClaimTemplates:
+    - metadata:
+        name: silo-data
+      spec:
+        accessModes: ["ReadWriteOnce"]
+        storageClassName: {{ .Values.storageClass }}
+        resources:
+          requests:
+            storage: {{ .Values.silo.storage }}

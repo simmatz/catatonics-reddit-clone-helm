@@ -1,0 +1,24 @@
+{
+  "realm": "reddit",
+  "enabled": true,
+  "sslRequired": "external",
+  "registrationAllowed": true,
+  "bruteForceProtected": true,
+  "passwordPolicy": "length(8) and upperCase(1) and lowerCase(1) and digits(1) and specialChars(1)",
+  "clients": [
+    {
+      "clientId": "reddit-app",
+      "publicClient": true,
+      "protocol": "openid-connect",
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": false,
+      "redirectUris": [
+        "https://${APP_HOST}/",
+        "https://${APP_HOST}/silent-check-sso.html"
+      ],
+      "webOrigins": [
+        "https://${APP_HOST}"
+      ]
+    }
+  ]
+}

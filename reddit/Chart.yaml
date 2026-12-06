@@ -1,0 +1,5 @@
+apiVersion: v2
+name: reddit
+description: Reddit clone of team catatonics (reddit-api, reddit-app, Keycloak, two Postgres databases, Silo)
+type: application
+version: 0.1.0

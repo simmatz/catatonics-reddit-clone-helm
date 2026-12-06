@@ -1,0 +1,12 @@
+# The realm file has redirect URIs like https://${APP_HOST}/, here the host of this environment is used.
+# Keycloak imports the realm only into an empty database, later changes are not applied automatically.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: reddit-keycloak-realm
+  labels:
+    app: reddit-keycloak
+    {{- include "reddit.labels" . | nindent 4 }}
+data:
+  realm-reddit-prod.json: |
+    {{- .Files.Get "files/realm-reddit-prod.json" | replace "https://${APP_HOST}" (include "reddit.origin" .) | nindent 4 }}

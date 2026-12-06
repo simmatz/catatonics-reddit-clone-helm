@@ -1,0 +1,118 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: reddit-api
+  labels:
+    app: reddit-api
+    {{- include "reddit.labels" . | nindent 4 }}
+spec:
+  replicas: {{ .Values.api.replicas }}
+  selector:
+    matchLabels:
+      app: reddit-api
+  template:
+    metadata:
+      labels:
+        app: reddit-api
+      annotations:
+        agent.victoriametrics.io/scrape: "true"
+        agent.victoriametrics.io/port: "9464"
+        agent.victoriametrics.io/path: "/metrics"
+        agent.victoriametrics.io/team: "catatonics"
+    spec:
+      imagePullSecrets:
+        - name: {{ .Values.imagePullSecret }}
+      containers:
+        - name: reddit-api
+          image: "{{ .Values.api.image.repository }}:{{ required "api.image.tag is required (commit SHA)" .Values.api.image.tag }}"
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8081
+              name: http
+            - containerPort: 9464
+              name: metrics
+          env:
+            - name: JAVA_TOOL_OPTIONS
+              valueFrom:
+                configMapKeyRef:
+                  name: reddit-config
+                  key: java-tool-options
+            - name: DB_HOST
+              valueFrom:
+                configMapKeyRef:
+                  name: reddit-config
+                  key: db-host
+            - name: DB_PORT
+              valueFrom:
+                configMapKeyRef:
+                  name: reddit-config
+                  key: db-port
+            - name: POSTGRES_DB
+              valueFrom:
+                configMapKeyRef:
+                  name: reddit-config
+                  key: postgres-db
+            - name: STORAGE_ENDPOINT
+              valueFrom:
+                configMapKeyRef:
+                  name: reddit-config
+                  key: storage-endpoint
+            - name: STORAGE_BUCKET
+              valueFrom:
+                configMapKeyRef:
+                  name: reddit-config
+                  key: storage-bucket
+            - name: KEYCLOAK_ISSUER_URI
+              valueFrom:
+                configMapKeyRef:
+                  name: reddit-config
+                  key: keycloak-issuer-uri
+            - name: SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK_SET_URI
+              valueFrom:
+                configMapKeyRef:
+                  name: reddit-config
+                  key: spring-security-oauth2-resourceserver-jwt-jwk-set-uri
+            - name: CORS_ALLOWED_ORIGINS
+              valueFrom:
+                configMapKeyRef:
+                  name: reddit-config
+                  key: cors-allowed-origins
+            - name: REDDIT_APP_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.secretName }}
+                  key: reddit-app-password
+            - name: REDDIT_MIGRATOR_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.secretName }}
+                  key: reddit-migrator-password
+            - name: MINIO_ROOT_USER
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.secretName }}
+                  key: minio-root-user
+            - name: MINIO_ROOT_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.secretName }}
+                  key: minio-root-password
+          startupProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            failureThreshold: 30
+            periodSeconds: 10
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: http
+            periodSeconds: 10
+            timeoutSeconds: 3
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            periodSeconds: 20
+          resources:
+            {{- toYaml .Values.api.resources | nindent 12 }}

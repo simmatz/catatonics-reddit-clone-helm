@@ -1,0 +1,15 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: reddit-keycloak-db
+  labels:
+    app: reddit-keycloak-db
+    {{- include "reddit.labels" . | nindent 4 }}
+spec:
+  clusterIP: None
+  selector:
+    app: reddit-keycloak-db
+  ports:
+    - name: postgres
+      port: 5432
+      targetPort: postgres
