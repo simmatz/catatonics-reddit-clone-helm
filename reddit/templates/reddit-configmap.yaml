@@ -1,0 +1,18 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: reddit-config
+  labels:
+    app: reddit-api
+    {{- include "reddit.labels" . | nindent 4 }}
+data:
+  postgres-user: postgres
+  postgres-db: postgres
+  java-tool-options: {{ .Values.api.javaToolOptions | quote }}
+  db-host: "reddit-db"
+  db-port: "5432"
+  storage-endpoint: "http://silo:9000"
+  storage-bucket: "post-images"
+  keycloak-issuer-uri: "{{ include "reddit.origin" . }}/auth/realms/reddit"
+  spring-security-oauth2-resourceserver-jwt-jwk-set-uri: "http://reddit-keycloak:8080/auth/realms/reddit/protocol/openid-connect/certs"
+  cors-allowed-origins: "{{ include "reddit.origin" . }}"

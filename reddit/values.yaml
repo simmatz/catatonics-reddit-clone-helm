@@ -1,0 +1,90 @@
+# Defaults shared by all environments. values-staging.yaml and values-prod.yaml override them.
+# Secrets are not here: CI creates the Secret `secretName` from its variables before the deploy.
+
+# Public host of the environment, required (set in values-<env>.yaml)
+host: ""
+
+secretName: reddit-secrets
+imagePullSecret: gitlab-registry
+storageClass: longhorn
+
+ingress:
+  className: traefik
+  clusterIssuer: letsencrypt-prod
+  tlsSecretName: reddit-tls
+
+api:
+  image:
+    repository: registry.gitlab.cs.ut.ee/devops/teams/catatonics/catdevops26/reddit-api
+    # Commit SHA, given by CI with --set api.image.tag=<sha>
+    tag: ""
+  replicas: 1
+  javaToolOptions: "-Xmx384m"
+  resources:
+    requests:
+      cpu: 100m
+      memory: 512Mi
+    limits:
+      cpu: 400m
+      memory: 768Mi
+
+app:
+  image:
+    repository: registry.gitlab.cs.ut.ee/devops/teams/catatonics/catdevops26/reddit-app
+    # Commit SHA, given by CI with --set app.image.tag=<sha>
+    tag: ""
+  replicas: 1
+  resources:
+    requests:
+      cpu: 50m
+      memory: 64Mi
+    limits:
+      cpu: 100m
+      memory: 256Mi
+
+keycloak:
+  image: quay.io/keycloak/keycloak:26.8
+  replicas: 1
+  javaHeap: "-Xms128m -Xmx512m"
+  resources:
+    requests:
+      cpu: 100m
+      memory: 512Mi
+    limits:
+      cpu: 400m
+      memory: 1Gi
+
+# The databases and Silo have no replica setting: more Pods of these StatefulSets
+# would be separate empty databases, not copies of one.
+redditDb:
+  image: postgres:18.6
+  storage: 1Gi
+  resources:
+    requests:
+      cpu: 100m
+      memory: 256Mi
+    limits:
+      cpu: 200m
+      memory: 512Mi
+
+keycloakDb:
+  image: postgres:18.6
+  storage: 1Gi
+  resources:
+    requests:
+      cpu: 100m
+      memory: 256Mi
+    limits:
+      cpu: 200m
+      memory: 512Mi
+
+silo:
+  image: pgsty/silo:RELEASE.2026-09-16T00-00-00Z
+  storage: 2Gi
+  resources:
+    requests:
+      cpu: 100m
+      memory: 256Mi
+    limits:
+      cpu: 200m
+      memory: 512Mi

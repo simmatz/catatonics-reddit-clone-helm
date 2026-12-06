@@ -1,0 +1,15 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: reddit-api
+  labels:
+    app: reddit-api
+    {{- include "reddit.labels" . | nindent 4 }}
+spec:
+  type: ClusterIP
+  selector:
+    app: reddit-api
+  ports:
+    - name: http
+      port: 8081
+      targetPort: http
