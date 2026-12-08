@@ -22,6 +22,7 @@ spec:
     spec:
       imagePullSecrets:
         - name: {{ .Values.imagePullSecret }}
+      terminationGracePeriodSeconds: 40
       containers:
         - name: reddit-api
           image: "{{ .Values.api.image.repository }}:{{ required "api.image.tag is required (commit SHA)" .Values.api.image.tag }}"
@@ -114,5 +115,9 @@ spec:
               path: /healthz
               port: http
             periodSeconds: 20
+          lifecycle:
+            preStop:
+              exec:
+                command: ["sleep", "10"]
           resources:
             {{- toYaml .Values.api.resources | nindent 12 }}
