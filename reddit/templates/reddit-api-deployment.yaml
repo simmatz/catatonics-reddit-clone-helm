@@ -22,7 +22,7 @@ spec:
     spec:
       imagePullSecrets:
         - name: {{ .Values.imagePullSecret }}
-      terminationGracePeriodSeconds: 40
+      terminationGracePeriodSeconds: 45
       containers:
         - name: reddit-api
           image: "{{ .Values.api.image.repository }}:{{ required "api.image.tag is required (commit SHA)" .Values.api.image.tag }}"
