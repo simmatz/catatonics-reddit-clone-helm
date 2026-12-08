@@ -4,8 +4,9 @@
 #   ENVIRONMENT=staging NAMESPACE=ns-catatonics-staging [API_TAG=<sha>] [APP_TAG=<sha>] bash scripts/deploy.sh
 #
 # ENVIRONMENT       picks reddit/values-<ENVIRONMENT>.yaml
-# API_TAG, APP_TAG  image tags (commit SHAs), given by the app repository pipeline. Empty when this
+# API_TAG, APP_TAG  image tags (commit SHAs). Staging: given by the app repository pipeline, empty when this
 #                   repository's own pipeline runs (chart change): then the images that run now are kept.
+#                   Production: the tags that deploy:staging wrote to deployed.env.
 # The passwords come from the CI variables, see README.md.
 set -euo pipefail
 
@@ -50,3 +51,6 @@ helm upgrade --install "$RELEASE" reddit \
   --wait --timeout 10m \
   --force-conflicts \
   $adopt_args
+
+# For deploy:prod (dotenv artifact): the tags that are now deployed and ready
+printf 'API_TAG=%s\nAPP_TAG=%s\n' "$API_TAG" "$APP_TAG" > deployed.env
