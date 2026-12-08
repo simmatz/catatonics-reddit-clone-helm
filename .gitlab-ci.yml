@@ -2,6 +2,7 @@ stages:
 - test
 - secret-detection
 - deploy
+- deploy-prod
 
 sast:
   stage: test
@@ -11,11 +12,20 @@ include:
 secret_detection:
   stage: secret-detection
 
-deploy:staging:
-  stage: deploy
+.deploy:
   image:
     name: alpine/k8s:1.37.2
     entrypoint: [""]
+  script:
+    - helm version
+    - mkdir -p ~/.kube
+    - echo "$KUBECONFIG_B64" | base64 -d > ~/.kube/config
+    - chmod 600 ~/.kube/config
+    - bash scripts/deploy.sh
+
+deploy:staging:
+  extends: .deploy
+  stage: deploy
   rules:
     - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
   resource_group: staging
@@ -25,9 +35,24 @@ deploy:staging:
   variables:
     ENVIRONMENT: staging
     NAMESPACE: ns-catatonics-staging
-  script:
-    - helm version
-    - mkdir -p ~/.kube
-    - echo "$KUBECONFIG_B64" | base64 -d > ~/.kube/config
-    - chmod 600 ~/.kube/config
-    - bash scripts/deploy.sh
+  artifacts:
+    reports:
+      dotenv: deployed.env
+
+deploy:prod:
+  extends: .deploy
+  stage: deploy-prod
+  needs:
+    - job: deploy:staging
+      artifacts: true
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+      when: manual
+      allow_failure: true
+  resource_group: production
+  environment:
+    name: production
+    url: https://catatonics-prod.kubernetes.devops.cs.ut.ee
+  variables:
+    ENVIRONMENT: prod
+    NAMESPACE: ns-catatonics-prod

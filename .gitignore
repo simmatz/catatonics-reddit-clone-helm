@@ -3,3 +3,4 @@
 
 # helm package output
 *.tgz
+deployed.env
