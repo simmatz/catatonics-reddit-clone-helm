@@ -19,6 +19,7 @@ spec:
     spec:
       imagePullSecrets:
         - name: {{ .Values.imagePullSecret }}
+      terminationGracePeriodSeconds: 30
       containers:
         - name: reddit-app
           image: "{{ .Values.app.image.repository }}:{{ required "app.image.tag is required (commit SHA)" .Values.app.image.tag }}"
@@ -37,6 +38,10 @@ spec:
               path: /
               port: http
             periodSeconds: 20
+          lifecycle:
+            preStop:
+              exec:
+                command: ["/bin/sh", "-c", "sleep 5; nginx -s quit; while pgrep -x nginx >/dev/null; do sleep 1; done"]
           resources:
             {{- toYaml .Values.app.resources | nindent 12 }}
           volumeMounts:
