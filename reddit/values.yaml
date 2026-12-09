@@ -5,6 +5,7 @@
 host: ""
 
 secretName: reddit-secrets
+secretVersion: ""
 imagePullSecret: gitlab-registry
 storageClass: longhorn
 # Optional token for triggering a controlled rolling update in staging.

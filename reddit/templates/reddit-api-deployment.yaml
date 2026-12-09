@@ -30,6 +30,7 @@ spec:
         agent.victoriametrics.io/port: "9464"
         agent.victoriametrics.io/path: "/metrics"
         agent.victoriametrics.io/team: "catatonics"
+        secret-version: {{ .Values.secretVersion | quote }}
     spec:
       imagePullSecrets:
         - name: {{ .Values.imagePullSecret }}

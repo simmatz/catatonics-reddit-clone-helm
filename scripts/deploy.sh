@@ -34,6 +34,9 @@ kubectl create secret generic reddit-secrets \
   --from-literal=rabbitmq-password="${RABBITMQ_PASSWORD}" \
   --dry-run=client -o yaml | kubectl apply -f -
 
+# Changes only when the Secret content changes; used to restart the Pods that read it
+SECRET_VERSION=$(kubectl -n "$NAMESPACE" get secret reddit-secrets -o jsonpath='{.metadata.resourceVersion}')
+
 # Login roles of the PostgreSQL cluster: the CloudNativePG operator reads them from basic-auth Secrets
 db_role_secret() {
   kubectl create secret generic "$1" --namespace="$NAMESPACE" --type=kubernetes.io/basic-auth \
@@ -65,6 +68,7 @@ helm upgrade --install "$RELEASE" reddit \
   -f "reddit/values-${ENVIRONMENT}.yaml" \
   --set api.image.tag="${API_TAG}" \
   --set app.image.tag="${APP_TAG}" \
+  --set-string secretVersion="${SECRET_VERSION}" \
   "${rollout_args[@]}" \
   --wait --timeout 10m \
   --rollback-on-failure \
