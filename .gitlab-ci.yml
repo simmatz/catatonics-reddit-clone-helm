@@ -1,6 +1,7 @@
 stages:
 - test
 - secret-detection
+- validate
 - deploy
 - deploy-prod
 
@@ -11,6 +12,40 @@ include:
 - template: Security/Secret-Detection.gitlab-ci.yml
 secret_detection:
   stage: secret-detection
+
+validate:manifests:
+  stage: validate
+  image:
+    name: alpine/k8s:1.37.2
+    entrypoint: [""]
+  variables:
+    K8S_VERSION: "1.37.2"
+    PLUTO_VERSION: "5.24.6"
+  script:
+    - kubeconform -v
+    - mkdir -p rendered
+    - |
+      for env in staging prod; do
+        echo "=== ${env}: helm lint"
+        helm lint reddit -f "reddit/values-${env}.yaml" --strict \
+          --set api.image.tag=ci --set app.image.tag=ci
+
+        echo "=== ${env}: helm template"
+        helm template reddit reddit -n "ns-catatonics-${env}" -f "reddit/values-${env}.yaml" \
+          --set api.image.tag=ci --set app.image.tag=ci > "rendered/${env}.yaml"
+
+        echo "=== ${env}: kubeconform"
+        kubeconform -strict -summary -kubernetes-version "${K8S_VERSION}" \
+          -schema-location default \
+          -schema-location 'https://raw.githubusercontent.com/datreeio/CRDs-catalog/main/{{.Group}}/{{.ResourceKind}}_{{.ResourceAPIVersion}}.json' \
+          "rendered/${env}.yaml"
+      done
+    - wget -qO- "https://github.com/FairwindsOps/pluto/releases/download/v${PLUTO_VERSION}/pluto_${PLUTO_VERSION}_linux_amd64.tar.gz" | tar xz pluto
+    - ./pluto detect-files -d rendered/ -o wide --target-versions "k8s=v${K8S_VERSION}"
+  artifacts:
+    paths:
+      - rendered/
+    expire_in: 1 week
 
 .deploy:
   image:
