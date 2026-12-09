@@ -36,6 +36,9 @@ kubectl create secret generic reddit-secrets \
   --from-literal=keycloak-admin-password="${KEYCLOAK_ADMIN_PASSWORD}" \
   --dry-run=client -o yaml | kubectl apply -f -
 
+# Changes only when the Secret content changes; used to restart the Pods that read it
+SECRET_VERSION=$(kubectl -n "$NAMESPACE" get secret reddit-secrets -o jsonpath='{.metadata.resourceVersion}')
+
 # First release in a namespace where the objects were created with kubectl apply (staging before Helm):
 # Helm takes them over instead of failing with "invalid ownership metadata".
 adopt_args=""
@@ -48,6 +51,7 @@ helm upgrade --install "$RELEASE" reddit \
   -f "reddit/values-${ENVIRONMENT}.yaml" \
   --set api.image.tag="${API_TAG}" \
   --set app.image.tag="${APP_TAG}" \
+  --set-string secretVersion="${SECRET_VERSION}" \
   --wait --timeout 10m \
   --force-conflicts \
   $adopt_args

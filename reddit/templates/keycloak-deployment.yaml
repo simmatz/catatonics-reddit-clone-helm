@@ -14,6 +14,8 @@ spec:
     metadata:
       labels:
         app: reddit-keycloak
+      annotations:
+        secret-version: {{ .Values.secretVersion | quote }}
     spec:
       containers:
         - name: keycloak
