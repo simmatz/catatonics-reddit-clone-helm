@@ -48,8 +48,8 @@ spec:
             - name: KC_DB_PASSWORD
               valueFrom:
                 secretKeyRef:
-                  name: {{ .Values.secretName }}
-                  key: keycloak-db-password
+                  name: keycloak-db
+                  key: password
             - name: KC_HTTP_ENABLED
               valueFrom:
                 configMapKeyRef:

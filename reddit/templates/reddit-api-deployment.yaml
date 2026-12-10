@@ -83,13 +83,13 @@ spec:
             - name: REDDIT_APP_PASSWORD
               valueFrom:
                 secretKeyRef:
-                  name: {{ .Values.secretName }}
-                  key: reddit-app-password
+                  name: reddit-db-app
+                  key: password
             - name: REDDIT_MIGRATOR_PASSWORD
               valueFrom:
                 secretKeyRef:
-                  name: {{ .Values.secretName }}
-                  key: reddit-migrator-password
+                  name: reddit-db-migrator
+                  key: password
             - name: MINIO_ROOT_USER
               valueFrom:
                 secretKeyRef:
