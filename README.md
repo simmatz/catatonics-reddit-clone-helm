@@ -18,7 +18,7 @@ reddit/
   values.yaml            # defaults for all environments: images, resources, storage sizes
   values-staging.yaml    # staging: host
   values-prod.yaml       # production: host
-  files/                 # realm-reddit-prod.json and init-roles.sh, read into ConfigMaps
+  files/                 # realm-reddit-prod.json, read into a ConfigMap
   templates/             # one file per Kubernetes object
 ```
 
@@ -26,12 +26,15 @@ reddit/
   `--set api.image.tag=<sha> --set app.image.tag=<sha>`; without them rendering fails.
 - **Secrets** are not in the chart. CI creates the Secret `reddit-secrets` from its variables, the templates only refer
   to it by name (`secretName`).
-- **Object names are fixed** (`reddit-db`, `silo`, ...) and do not use the release name.
-  The PVC names come from the StatefulSet names (`postgres-data-reddit-db-0`), and a renamed StatefulSet would get new,
-  empty volumes.
+- **Object names are fixed** (`cluster-postgresql`, `silo`, ...) and do not use the release name.
+  The PVC names come from the object names (`silo-data-silo-0`, `cluster-postgresql-1`), and a renamed object would get
+  new, empty volumes.
   For the same reason the selectors keep only the `app` label: selectors and `volumeClaimTemplates` cannot change on an
   existing StatefulSet.
-- `files/init-roles.sh` is a copy of `infra/postgres/init-roles.sh` of the app repository, where docker-compose uses it.
+- **PostgreSQL** runs as a CloudNativePG `Cluster` (`templates/postgres-cluster.yaml`): one primary and one replica with
+  the databases `reddit` and `keycloak`. The operator promotes the replica when the primary is lost, the applications
+  connect through the Service `cluster-postgresql-rw`. The database roles and grants are created when the cluster is
+  created (the same as `infra/postgres/init-roles.sh` of the app repository does for docker-compose).
 
 ## Deploy
 
@@ -48,7 +51,7 @@ The script:
    Without them (a chart change in this repository) it keeps the tags that run in the cluster now.
    `deploy:prod` gets them from the artifact `deployed.env` of `deploy:staging`, so production runs the images tested in
    staging.
-2. Creates or updates the Secret `reddit-secrets` from the CI variables.
+2. Creates or updates the Secret `reddit-secrets` and the basic-auth Secrets of the database roles from the CI variables.
 3. Runs `helm upgrade --install reddit` with `values-<environment>.yaml` and waits until all objects are ready (
    `--wait`, 10
    minutes).
@@ -67,8 +70,8 @@ CI variables (Settings → CI/CD → Variables, protected, masked). Each one exi
 | `KEYCLOAK_DB_PASSWORD`, `KEYCLOAK_ADMIN`, `KEYCLOAK_ADMIN_PASSWORD`    | Keycloak database password and admin user                                        |
 | `MINIO_ROOT_USER`, `MINIO_ROOT_PASSWORD`                               | Silo access                                                                      |
 
-Postgres sets the passwords only when the database is created the first time, so the values must stay the same as the
-ones the databases were created with.
+The operator sets the passwords of the database roles `reddit_migrator`, `reddit_app` and `keycloak` from the Secrets
+`reddit-db-migrator`, `reddit-db-app` and `keycloak-db`, which the deploy script creates from these variables.
 
 ## Render and check locally
 

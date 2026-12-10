@@ -6,10 +6,9 @@ metadata:
     app: reddit-api
     {{- include "reddit.labels" . | nindent 4 }}
 data:
-  postgres-user: postgres
-  postgres-db: postgres
+  postgres-db: reddit
   java-tool-options: {{ .Values.api.javaToolOptions | quote }}
-  db-host: "reddit-db"
+  db-host: "cluster-postgresql-rw"
   db-port: "5432"
   storage-endpoint: "http://silo:9000"
   storage-bucket: "post-images"

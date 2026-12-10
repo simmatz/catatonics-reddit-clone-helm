@@ -7,7 +7,7 @@ metadata:
     {{- include "reddit.labels" . | nindent 4 }}
 data:
   kc-db: postgres
-  kc-db-url: jdbc:postgresql://reddit-keycloak-db:5432/keycloak
+  kc-db-url: jdbc:postgresql://cluster-postgresql-rw:5432/keycloak
   kc-db-username: keycloak
   kc-http-enabled: "true"
   kc-http-relative-path: /auth
@@ -15,5 +15,3 @@ data:
   kc-health-enabled: "true"
   kc-hostname: "{{ include "reddit.origin" . }}/auth"
   java-opts-kc-heap: {{ .Values.keycloak.javaHeap | quote }}
-  postgres-db: keycloak
-  postgres-user: keycloak
