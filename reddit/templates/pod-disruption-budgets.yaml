@@ -1,0 +1,15 @@
+{{- range $app := list "reddit-api" "reddit-app" "reddit-keycloak" }}
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: {{ $app }}
+  labels:
+    app: {{ $app }}
+    {{- include "reddit.labels" $ | nindent 4 }}
+spec:
+  maxUnavailable: 1
+  selector:
+    matchLabels:
+      app: {{ $app }}
+{{- end }}

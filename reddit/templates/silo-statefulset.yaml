@@ -44,21 +44,19 @@ spec:
             - name: silo-data
               mountPath: /data
           readinessProbe:
-            exec:
-              command:
-                - silo
-                - healthcheck
-                - ready
+            httpGet:
+              path: /minio/health/ready
+              port: api
             initialDelaySeconds: 10
             periodSeconds: 10
+            timeoutSeconds: 3
           livenessProbe:
-            exec:
-              command:
-                - silo
-                - healthcheck
-                - live
+            httpGet:
+              path: /minio/health/live
+              port: api
             initialDelaySeconds: 10
             periodSeconds: 20
+            timeoutSeconds: 3
           resources:
             {{- toYaml .Values.silo.resources | nindent 12 }}
   # Cannot change on an existing StatefulSet: the PVC silo-data-silo-0 keeps its size and class
