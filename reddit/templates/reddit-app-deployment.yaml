@@ -14,6 +14,8 @@ spec:
     metadata:
       annotations:
         audit/rbac-reduced: "2026-11-18"
+        # Changes of the ConfigMap restart the Pods (env and files are read only when a container starts)
+        checksum/config: {{ include (print $.Template.BasePath "/reddit-app-nginx-configmap.yaml") . | sha256sum }}
       labels:
         app: reddit-app
     spec:
