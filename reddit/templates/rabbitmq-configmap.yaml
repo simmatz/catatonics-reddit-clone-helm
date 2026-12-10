@@ -1,0 +1,11 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: rabbitmq
+  labels:
+    app: rabbitmq
+    {{- include "reddit.labels" . | nindent 4 }}
+data:
+  # The same as infra/rabbitmq/enabled_plugins of the app repository (docker-compose)
+  enabled_plugins: |
+    [rabbitmq_stomp,rabbitmq_prometheus].

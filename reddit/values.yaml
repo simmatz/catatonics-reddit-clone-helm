@@ -69,6 +69,17 @@ postgres:
       cpu: 200m
       memory: 512Mi
 
+# STOMP broker of the WebSocket events (templates/rabbitmq-deployment.yaml), one replica
+rabbitmq:
+  image: rabbitmq:4.4.1-alpine
+  resources:
+    requests:
+      cpu: 100m
+      memory: 256Mi
+    limits:
+      cpu: 300m
+      memory: 512Mi
+
 # Silo has no replica setting: more Pods of the StatefulSet would be separate empty stores, not copies of one.
 silo:
   image: pgsty/silo:RELEASE.2026-09-16T00-00-00Z
