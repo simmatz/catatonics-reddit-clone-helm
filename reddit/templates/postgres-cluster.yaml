@@ -1,0 +1,53 @@
+# PostgreSQL for reddit-api (database reddit) and Keycloak (database keycloak), run by the CloudNativePG operator
+# of the course cluster (version 1.22, supports PostgreSQL up to 16).
+# One primary and one streaming replica. When the primary Pod is lost, the operator promotes the replica and moves the
+# Service cluster-postgresql-rw to it, so the applications connect only through that Service.
+# The name matches the NetworkPolicy cluster-postgresql-cnpg-policy that the course creates in every namespace.
+apiVersion: postgresql.cnpg.io/v1
+kind: Cluster
+metadata:
+  name: cluster-postgresql
+  labels:
+    {{- include "reddit.labels" . | nindent 4 }}
+spec:
+  instances: {{ .Values.postgres.instances }}
+  imageName: {{ .Values.postgres.image }}
+  storage:
+    storageClass: {{ .Values.storageClass }}
+    size: {{ .Values.postgres.storage }}
+  resources:
+    {{- toYaml .Values.postgres.resources | nindent 4 }}
+  bootstrap:
+    initdb:
+      # Database reddit, owned by the Liquibase role (DDL)
+      database: reddit
+      owner: reddit_migrator
+      secret:
+        name: reddit-db-migrator
+      # Run once when the cluster is created, as superuser in the database postgres
+      postInitSQL:
+        - CREATE ROLE reddit_app LOGIN
+        - CREATE ROLE keycloak LOGIN
+        - CREATE DATABASE keycloak OWNER keycloak
+      # Run once when the cluster is created, as superuser in the database reddit.
+      # reddit_app (the running app) gets DML only, so a compromised or buggy app cannot change the schema.
+      postInitApplicationSQL:
+        - CREATE SCHEMA reddit AUTHORIZATION reddit_migrator
+        - GRANT USAGE ON SCHEMA reddit TO reddit_app
+        - ALTER DEFAULT PRIVILEGES FOR ROLE reddit_migrator IN SCHEMA reddit GRANT SELECT, INSERT, UPDATE, DELETE ON TABLES TO reddit_app
+        - ALTER DEFAULT PRIVILEGES FOR ROLE reddit_migrator IN SCHEMA reddit GRANT USAGE, SELECT ON SEQUENCES TO reddit_app
+  # The operator sets the passwords of these roles from the Secrets that CI creates (scripts/deploy.sh)
+  managed:
+    roles:
+      - name: reddit_migrator
+        login: true
+        passwordSecret:
+          name: reddit-db-migrator
+      - name: reddit_app
+        login: true
+        passwordSecret:
+          name: reddit-db-app
+      - name: keycloak
+        login: true
+        passwordSecret:
+          name: keycloak-db

@@ -36,6 +36,16 @@ kubectl create secret generic reddit-secrets \
   --from-literal=keycloak-admin-password="${KEYCLOAK_ADMIN_PASSWORD}" \
   --dry-run=client -o yaml | kubectl apply -f -
 
+# Login roles of the PostgreSQL cluster: the CloudNativePG operator reads them from basic-auth Secrets
+db_role_secret() {
+  kubectl create secret generic "$1" --namespace="$NAMESPACE" --type=kubernetes.io/basic-auth \
+    --from-literal=username="$2" --from-literal=password="$3" \
+    --dry-run=client -o yaml | kubectl apply -f -
+}
+db_role_secret reddit-db-migrator reddit_migrator "${REDDIT_MIGRATOR_PASSWORD}"
+db_role_secret reddit-db-app reddit_app "${REDDIT_APP_PASSWORD}"
+db_role_secret keycloak-db keycloak "${KEYCLOAK_DB_PASSWORD}"
+
 # First release in a namespace where the objects were created with kubectl apply (staging before Helm):
 # Helm takes them over instead of failing with "invalid ownership metadata".
 adopt_args=""
