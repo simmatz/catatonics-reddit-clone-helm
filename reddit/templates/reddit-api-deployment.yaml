@@ -55,6 +55,21 @@ spec:
                 configMapKeyRef:
                   name: reddit-config
                   key: postgres-db
+            - name: STOMP_RELAY_HOST
+              valueFrom:
+                configMapKeyRef:
+                  name: reddit-config
+                  key: stomp-relay-host
+            - name: RABBITMQ_USER
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.secretName }}
+                  key: rabbitmq-user
+            - name: RABBITMQ_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.secretName }}
+                  key: rabbitmq-password
             - name: STORAGE_ENDPOINT
               valueFrom:
                 configMapKeyRef:

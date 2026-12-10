@@ -70,6 +70,7 @@ CI variables (Settings → CI/CD → Variables, protected, masked). Each one exi
 | `REDDIT_APP_PASSWORD`, `REDDIT_MIGRATOR_PASSWORD`                   | passwords of the application database roles                                      |
 | `KEYCLOAK_DB_PASSWORD`, `KEYCLOAK_ADMIN`, `KEYCLOAK_ADMIN_PASSWORD` | Keycloak database role password and admin user                                   |
 | `MINIO_ROOT_USER`, `MINIO_ROOT_PASSWORD`                            | Silo access                                                                      |
+| `RABBITMQ_USER`, `RABBITMQ_PASSWORD`                                | RabbitMQ user of reddit-api (STOMP broker relay)                                 |
 
 The operator sets the passwords of the database roles `reddit_migrator`, `reddit_app` and `keycloak` from the Secrets
 `reddit-db-migrator`, `reddit-db-app` and `keycloak-db`, which the deploy script creates from these variables.

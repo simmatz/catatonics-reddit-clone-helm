@@ -10,6 +10,7 @@ data:
   java-tool-options: {{ .Values.api.javaToolOptions | quote }}
   db-host: "cluster-postgresql-rw"
   db-port: "5432"
+  stomp-relay-host: "rabbitmq"
   storage-endpoint: "http://silo:9000"
   storage-bucket: "post-images"
   keycloak-issuer-uri: "{{ include "reddit.origin" . }}/auth/realms/reddit"

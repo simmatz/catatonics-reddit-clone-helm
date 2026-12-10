@@ -30,6 +30,8 @@ kubectl create secret generic reddit-secrets \
   --from-literal=minio-root-password="${MINIO_ROOT_PASSWORD}" \
   --from-literal=keycloak-admin-user="${KEYCLOAK_ADMIN}" \
   --from-literal=keycloak-admin-password="${KEYCLOAK_ADMIN_PASSWORD}" \
+  --from-literal=rabbitmq-user="${RABBITMQ_USER}" \
+  --from-literal=rabbitmq-password="${RABBITMQ_PASSWORD}" \
   --dry-run=client -o yaml | kubectl apply -f -
 
 # Login roles of the PostgreSQL cluster: the CloudNativePG operator reads them from basic-auth Secrets

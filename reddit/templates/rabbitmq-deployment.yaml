@@ -1,0 +1,72 @@
+# STOMP broker of the WebSocket events: every reddit-api Pod publishes to it and relays the subscriptions of its clients.
+# One replica without a volume: the topics keep no data, a new Pod starts empty and reddit-api and the browsers reconnect.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: rabbitmq
+  labels:
+    app: rabbitmq
+    {{- include "reddit.labels" . | nindent 4 }}
+spec:
+  replicas: 1
+  # Never two brokers at the same time: they are not clustered, and reddit-api connections spread over both would miss events
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: rabbitmq
+  template:
+    metadata:
+      labels:
+        app: rabbitmq
+      annotations:
+        checksum/config: {{ include (print $.Template.BasePath "/rabbitmq-configmap.yaml") . | sha256sum }}
+        agent.victoriametrics.io/scrape: "true"
+        agent.victoriametrics.io/port: "15692"
+        agent.victoriametrics.io/path: "/metrics"
+        agent.victoriametrics.io/team: "catatonics"
+    spec:
+      containers:
+        - name: rabbitmq
+          image: {{ .Values.rabbitmq.image }}
+          ports:
+            - name: stomp
+              containerPort: 61613
+            - name: metrics
+              containerPort: 15692
+          env:
+            - name: RABBITMQ_DEFAULT_USER
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.secretName }}
+                  key: rabbitmq-user
+            - name: RABBITMQ_DEFAULT_PASS
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.secretName }}
+                  key: rabbitmq-password
+          volumeMounts:
+            - name: plugins
+              mountPath: /etc/rabbitmq/enabled_plugins
+              subPath: enabled_plugins
+            - name: data
+              mountPath: /var/lib/rabbitmq
+          # TCP checks: the rabbitmq-diagnostics CLI starts its own Erlang VM, too heavy for a probe with this CPU limit
+          readinessProbe:
+            tcpSocket:
+              port: stomp
+            initialDelaySeconds: 10
+            periodSeconds: 10
+          livenessProbe:
+            tcpSocket:
+              port: stomp
+            initialDelaySeconds: 30
+            periodSeconds: 20
+          resources:
+            {{- toYaml .Values.rabbitmq.resources | nindent 12 }}
+      volumes:
+        - name: plugins
+          configMap:
+            name: rabbitmq
+        - name: data
+          emptyDir: {}
