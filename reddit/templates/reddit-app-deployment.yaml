@@ -7,6 +7,11 @@ metadata:
     {{- include "reddit.labels" . | nindent 4 }}
 spec:
   replicas: {{ .Values.app.replicas }}
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
   selector:
     matchLabels:
       app: reddit-app
@@ -22,6 +27,14 @@ spec:
       imagePullSecrets:
         - name: {{ .Values.imagePullSecret }}
       terminationGracePeriodSeconds: 30
+      # Spread the replicas over nodes, so one lost node does not take all of them (soft: never blocks scheduling)
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: ScheduleAnyway
+          labelSelector:
+            matchLabels:
+              app: reddit-app
       containers:
         - name: reddit-app
           image: "{{ .Values.app.image.repository }}:{{ required "app.image.tag is required (commit SHA)" .Values.app.image.tag }}"

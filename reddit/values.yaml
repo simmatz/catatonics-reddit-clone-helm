@@ -18,7 +18,7 @@ api:
     repository: registry.gitlab.cs.ut.ee/devops/teams/catatonics/catdevops26/reddit-api
     # Commit SHA, given by CI with --set api.image.tag=<sha>
     tag: ""
-  replicas: 1
+  replicas: 2
   javaToolOptions: "-Xmx384m"
   resources:
     requests:
@@ -33,7 +33,7 @@ app:
     repository: registry.gitlab.cs.ut.ee/devops/teams/catatonics/catdevops26/reddit-app
     # Commit SHA, given by CI with --set app.image.tag=<sha>
     tag: ""
-  replicas: 1
+  replicas: 2
   resources:
     requests:
       cpu: 50m
@@ -44,7 +44,7 @@ app:
 
 keycloak:
   image: quay.io/keycloak/keycloak:26.8
-  replicas: 1
+  replicas: 2
   javaHeap: "-Xms128m -Xmx512m"
   resources:
     requests:
