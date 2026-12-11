@@ -20,6 +20,9 @@ spec:
       labels:
         app: reddit-api
       annotations:
+        {{- if .Values.rolloutToken }}
+        rollout-token: {{ .Values.rolloutToken | quote }}
+        {{- end }}
         # Changes of the ConfigMap restart the Pods (env and files are read only when a container starts)
         checksum/config: {{ include (print $.Template.BasePath "/reddit-configmap.yaml") . | sha256sum }}
         agent.victoriametrics.io/scrape: "true"

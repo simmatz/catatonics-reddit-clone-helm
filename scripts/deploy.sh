@@ -51,11 +51,21 @@ if ! helm status "$RELEASE" -n "$NAMESPACE" >/dev/null 2>&1; then
   adopt_args="--take-ownership"
 fi
 
+# Allow controlled rolling updates in staging only.
+rollout_args=()
+if [[ "$ENVIRONMENT" == "staging" ]]; then
+  rollout_token="${ROLLOUT_TOKEN:-$(kubectl -n "$NAMESPACE" get deployment reddit-api -o jsonpath='{.spec.template.metadata.annotations.rollout-token}' 2>/dev/null || true)}"
+  if [[ -n "$rollout_token" ]]; then
+    rollout_args+=(--set-string "rolloutToken=${rollout_token}")
+  fi
+fi
+
 helm upgrade --install "$RELEASE" reddit \
   --namespace "$NAMESPACE" \
   -f "reddit/values-${ENVIRONMENT}.yaml" \
   --set api.image.tag="${API_TAG}" \
   --set app.image.tag="${APP_TAG}" \
+  "${rollout_args[@]}" \
   --wait --timeout 10m \
   --rollback-on-failure \
   --force-conflicts \
