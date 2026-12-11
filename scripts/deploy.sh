@@ -33,6 +33,9 @@ kubectl create secret generic reddit-secrets \
   --from-literal=keycloak-db-password="${KEYCLOAK_DB_PASSWORD}" \
   --from-literal=keycloak-admin-user="${KEYCLOAK_ADMIN}" \
   --from-literal=keycloak-admin-password="${KEYCLOAK_ADMIN_PASSWORD}" \
+  --from-literal=rabbitmq-user="${RABBITMQ_USER}" \
+  --from-literal=rabbitmq-password="${RABBITMQ_PASSWORD}" \
+
   --dry-run=client -o yaml | kubectl apply -f -
 
 # Changes only when the Secret content changes; used to restart the Pods that read it
