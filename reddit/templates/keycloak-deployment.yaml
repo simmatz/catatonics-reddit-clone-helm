@@ -7,11 +7,6 @@ metadata:
     {{- include "reddit.labels" . | nindent 4 }}
 spec:
   replicas: {{ .Values.keycloak.replicas }}
-  strategy:
-    type: RollingUpdate
-    rollingUpdate:
-      maxSurge: 0
-      maxUnavailable: 1
   selector:
     matchLabels:
       app: reddit-keycloak
@@ -20,16 +15,9 @@ spec:
       labels:
         app: reddit-keycloak
       annotations:
-        # Changes of the ConfigMap restart the Pods (env and files are read only when a container starts)
+        secret-version: {{ .Values.secretVersion | quote }}
         checksum/config: {{ include (print $.Template.BasePath "/keycloak-configmap.yaml") . | sha256sum }}
     spec:
-      topologySpreadConstraints:
-        - maxSkew: 1
-          topologyKey: kubernetes.io/hostname
-          whenUnsatisfiable: ScheduleAnyway
-          labelSelector:
-            matchLabels:
-              app: reddit-keycloak
       containers:
         - name: keycloak
           image: {{ .Values.keycloak.image }}
@@ -60,8 +48,8 @@ spec:
             - name: KC_DB_PASSWORD
               valueFrom:
                 secretKeyRef:
-                  name: keycloak-db
-                  key: password
+                  name: {{ .Values.secretName }}
+                  key: keycloak-db-password
             - name: KC_HTTP_ENABLED
               valueFrom:
                 configMapKeyRef:
