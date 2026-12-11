@@ -26,12 +26,14 @@ echo "API_TAG=${API_TAG} APP_TAG=${APP_TAG}"
 # The Secret is not part of the chart: a helm rollback does not touch the passwords
 kubectl create secret generic reddit-secrets \
   --namespace="$NAMESPACE" \
+  --from-literal=reddit-app-password="${REDDIT_APP_PASSWORD}" \
+  --from-literal=reddit-migrator-password="${REDDIT_MIGRATOR_PASSWORD}" \
   --from-literal=minio-root-user="${MINIO_ROOT_USER}" \
   --from-literal=minio-root-password="${MINIO_ROOT_PASSWORD}" \
+  --from-literal=postgres-password="${POSTGRES_PASSWORD}" \
+  --from-literal=keycloak-db-password="${KEYCLOAK_DB_PASSWORD}" \
   --from-literal=keycloak-admin-user="${KEYCLOAK_ADMIN}" \
   --from-literal=keycloak-admin-password="${KEYCLOAK_ADMIN_PASSWORD}" \
-  --from-literal=rabbitmq-user="${RABBITMQ_USER}" \
-  --from-literal=rabbitmq-password="${RABBITMQ_PASSWORD}" \
   --dry-run=client -o yaml | kubectl apply -f -
 
 # Changes only when the Secret content changes; used to restart the Pods that read it
@@ -46,6 +48,7 @@ db_role_secret() {
 db_role_secret reddit-db-migrator reddit_migrator "${REDDIT_MIGRATOR_PASSWORD}"
 db_role_secret reddit-db-app reddit_app "${REDDIT_APP_PASSWORD}"
 db_role_secret keycloak-db keycloak "${KEYCLOAK_DB_PASSWORD}"
+
 
 # First release in a namespace where the objects were created with kubectl apply (staging before Helm):
 # Helm takes them over instead of failing with "invalid ownership metadata".

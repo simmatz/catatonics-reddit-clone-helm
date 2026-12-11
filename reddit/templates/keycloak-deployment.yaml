@@ -16,6 +16,7 @@ spec:
         app: reddit-keycloak
       annotations:
         secret-version: {{ .Values.secretVersion | quote }}
+        checksum/config: {{ include (print $.Template.BasePath "/keycloak-configmap.yaml") . | sha256sum }}
     spec:
       containers:
         - name: keycloak
