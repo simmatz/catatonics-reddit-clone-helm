@@ -57,6 +57,7 @@ helm upgrade --install "$RELEASE" reddit \
   --set api.image.tag="${API_TAG}" \
   --set app.image.tag="${APP_TAG}" \
   --wait --timeout 10m \
+  --rollback-on-failure \
   --force-conflicts \
   $adopt_args
 
