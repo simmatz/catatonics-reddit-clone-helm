@@ -53,9 +53,9 @@ The script:
    staging.
 2. Creates or updates the Secret `reddit-secrets` and the basic-auth Secrets of the database roles from the CI
    variables.
-3. Runs `helm upgrade --install reddit` with `values-<environment>.yaml` and waits until all objects are ready (
-   `--wait`, 10
-   minutes).
+3. Runs `helm upgrade --install reddit` with `values-<environment>.yaml` and waits until all objects are ready
+   (`--wait`, 10 minutes). If the upgrade fails, Helm automatically rolls back to the previous successful release
+   (`--rollback-on-failure`). The deployment job fails even if the rollback succeeds.
 4. Writes the deployed tags to `deployed.env`.
 
 The first release in staging takes over the objects that `kubectl apply` created before Helm (
