@@ -18,6 +18,14 @@ spec:
         secret-version: {{ .Values.secretVersion | quote }}
         checksum/config: {{ include (print $.Template.BasePath "/keycloak-configmap.yaml") . | sha256sum }}
     spec:
+      # Prefer spreading replicas across nodes without blocking scheduling.
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: ScheduleAnyway
+          labelSelector:
+            matchLabels:
+              app: reddit-keycloak
       containers:
         - name: keycloak
           image: {{ .Values.keycloak.image }}
