@@ -25,11 +25,11 @@ api:
   javaToolOptions: "-Xmx384m"
   resources:
     requests:
-      cpu: 100m
-      memory: 512Mi
+      cpu: 50m
+      memory: 448Mi
     limits:
-      cpu: 400m
-      memory: 768Mi
+      cpu: 350m
+      memory: 640Mi
 
 app:
   image:
@@ -39,11 +39,11 @@ app:
   replicas: 2
   resources:
     requests:
+      cpu: 10m
+      memory: 16Mi
+    limits:
       cpu: 50m
       memory: 64Mi
-    limits:
-      cpu: 100m
-      memory: 256Mi
 
 keycloak:
   image: quay.io/keycloak/keycloak:26.8
@@ -52,7 +52,7 @@ keycloak:
   resources:
     requests:
       cpu: 100m
-      memory: 512Mi
+      memory: 576Mi
     limits:
       cpu: 400m
       memory: 1Gi
@@ -66,8 +66,8 @@ postgres:
   storage: 1Gi
   resources:
     requests:
-      cpu: 100m
-      memory: 256Mi
+      cpu: 25m
+      memory: 192Mi
     limits:
       cpu: 200m
       memory: 512Mi
@@ -77,8 +77,8 @@ rabbitmq:
   image: rabbitmq:4.4.1-alpine
   resources:
     requests:
-      cpu: 100m
-      memory: 256Mi
+      cpu: 10m
+      memory: 128Mi
     limits:
       cpu: 300m
       memory: 512Mi
@@ -89,8 +89,8 @@ silo:
   storage: 2Gi
   resources:
     requests:
-      cpu: 100m
-      memory: 256Mi
+      cpu: 10m
+      memory: 128Mi
     limits:
       cpu: 200m
       memory: 512Mi
