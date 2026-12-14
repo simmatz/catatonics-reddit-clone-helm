@@ -11,6 +11,8 @@ metadata:
     {{- include "reddit.labels" . | nindent 4 }}
 spec:
   instances: {{ .Values.postgres.instances }}
+  minSyncReplicas: 0
+  maxSyncReplicas: 1
   imageName: {{ .Values.postgres.image }}
   storage:
     storageClass: {{ .Values.storageClass }}
