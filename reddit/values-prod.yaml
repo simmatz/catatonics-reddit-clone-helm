@@ -1,2 +1,4 @@
 # Production: namespace ns-catatonics-prod, deployed by a manual job with the image tested in staging
 host: catatonics-prod.kubernetes.devops.cs.ut.ee
+# Part of the trace service name (reddit-api-prod)
+environment: prod

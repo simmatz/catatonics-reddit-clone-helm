@@ -58,6 +58,21 @@ spec:
                 configMapKeyRef:
                   name: reddit-config
                   key: java-tool-options
+            # Traces: OpenTelemetryConfig reads the standard OTEL_* variables. Metrics stay on /metrics (port 9464).
+            - name: OTEL_SERVICE_NAME
+              value: "reddit-api-{{ required "environment is required, set it in values-<env>.yaml" .Values.environment }}"
+            - name: OTEL_RESOURCE_ATTRIBUTES
+              value: "deployment.environment.name={{ .Values.environment }}"
+            - name: OTEL_TRACES_EXPORTER
+              value: otlp
+            - name: OTEL_EXPORTER_OTLP_TRACES_ENDPOINT
+              value: {{ .Values.tracing.endpoint | quote }}
+            - name: OTEL_EXPORTER_OTLP_TRACES_PROTOCOL
+              value: http/protobuf
+            - name: OTEL_METRICS_EXPORTER
+              value: none
+            - name: OTEL_LOGS_EXPORTER
+              value: none
             - name: DB_HOST
               valueFrom:
                 configMapKeyRef:

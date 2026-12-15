@@ -3,6 +3,13 @@
 
 # Public host of the environment, required (set in values-<env>.yaml)
 host: ""
+# Name of the environment (staging or prod), required (set in values-<env>.yaml)
+environment: ""
+
+# Traces of reddit-api: OTLP over HTTP/protobuf to the course VictoriaTraces. The tenant is the team name in the path,
+# staging and production share it and differ by the service name.
+tracing:
+  endpoint: https://metrics.kubernetes.devops.cs.ut.ee/catatonics/opentelemetry/v1/traces
 
 secretName: reddit-secrets
 secretVersion: ""

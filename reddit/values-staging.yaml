@@ -1,2 +1,4 @@
 # Staging: namespace ns-catatonics-staging, deployed automatically from main
 host: catatonics.kubernetes.devops.cs.ut.ee
+# Part of the trace service name (reddit-api-staging)
+environment: staging
