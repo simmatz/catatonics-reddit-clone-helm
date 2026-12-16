@@ -2,3 +2,6 @@
 host: catatonics-prod.kubernetes.devops.cs.ut.ee
 # Part of the trace service name (reddit-api-prod)
 environment: prod
+api:
+  autoscaling:
+    enabled: true

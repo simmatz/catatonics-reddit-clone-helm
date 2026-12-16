@@ -6,7 +6,10 @@ metadata:
     app: reddit-api
     {{- include "reddit.labels" . | nindent 4 }}
 spec:
+  {{- /* With autoscaling the HorizontalPodAutoscaler sets the replica count; the chart would reset it on every deploy */}}
+  {{- if not .Values.api.autoscaling.enabled }}
   replicas: {{ .Values.api.replicas }}
+  {{- end }}
   minReadySeconds: 10
   strategy:
     type: RollingUpdate
