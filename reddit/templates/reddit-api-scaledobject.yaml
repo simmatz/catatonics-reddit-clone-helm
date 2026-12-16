@@ -1,0 +1,23 @@
+{{- if .Values.api.autoscaling.enabled }}
+apiVersion: keda.sh/v1alpha1
+kind: ScaledObject
+metadata:
+  name: reddit-api
+  labels:
+    app: reddit-api
+    {{- include "reddit.labels" . | nindent 4 }}
+spec:
+  scaleTargetRef:
+    name: reddit-api
+  minReplicaCount: {{ .Values.api.autoscaling.minReplicas }}
+  maxReplicaCount: {{ .Values.api.autoscaling.maxReplicas }}
+  triggers:
+    - type: prometheus
+      metadata:
+        serverAddress: {{ required "api.autoscaling.serverAddress is required when autoscaling is enabled" .Values.api.autoscaling.serverAddress | quote }}
+        # Requests per second to reddit-api through the Ingress, all replicas together. Traefik names the service
+        # <namespace>-reddit-api-8081@kubernetes. Without traffic the series is missing, `or vector(0)` gives 0 then.
+        query: sum(rate(traefik_service_requests_total{service=~"{{ .Release.Namespace }}-reddit-api-.*"}[1m])) or vector(0)
+        # Target requests per second per replica: replicas = result / threshold, rounded up, within min and max
+        threshold: {{ .Values.api.autoscaling.requestsPerSecondPerReplica | quote }}
+{{- end }}

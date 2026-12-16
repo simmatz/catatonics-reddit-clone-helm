@@ -30,6 +30,14 @@ api:
     tag: ""
   replicas: 2
   javaToolOptions: "-Xmx384m"
+  # KEDA (templates/reddit-api-scaledobject.yaml). Off by default and in staging, where the load tests need a fixed
+  # number of replicas; on in production (values-prod.yaml). While it is on, `replicas` above is not used.
+  autoscaling:
+    enabled: false
+    minReplicas: 2
+    maxReplicas: 5
+    requestsPerSecondPerReplica: 10
+    serverAddress: http://vm-vmselect.victoria-metrics.svc:8481/select/201744360/prometheus
   resources:
     requests:
       cpu: 50m
