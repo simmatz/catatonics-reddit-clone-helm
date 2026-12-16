@@ -44,7 +44,7 @@ spec:
           image: "{{ .Values.app.image.repository }}:{{ required "app.image.tag is required (commit SHA)" .Values.app.image.tag }}"
           imagePullPolicy: IfNotPresent
           ports:
-            - containerPort: 80
+            - containerPort: "80"
               name: http
           readinessProbe:
             httpGet:
